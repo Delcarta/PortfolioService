@@ -24,6 +24,11 @@ public class CreateProjectValidator : AbstractValidator<CreateProjectCommand>
 			.Must(BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.LiveUrl))
 			.WithMessage("LiveUrl must be a valid HTTP or HTTPS URL.");
 
+		RuleFor(x => x.ImageUrl)
+			.MaximumLength(500)
+			.Must(BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.ImageUrl))
+			.WithMessage("ImageUrl must be a valid HTTP or HTTPS URL.");
+
 		RuleForEach(x => x.Tags)
 			.NotEmpty().WithMessage("Tags cannot be blank.")
 			.MaximumLength(50).WithMessage("Each tag must be 50 characters or fewer.")

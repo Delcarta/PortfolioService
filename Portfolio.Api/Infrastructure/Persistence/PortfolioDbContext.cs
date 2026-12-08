@@ -28,6 +28,9 @@ public class PortfolioDbContext(DbContextOptions<PortfolioDbContext> options) : 
 
 			entity.Property(p => p.LiveUrl)
 				.HasMaxLength(500);
+
+			entity.Property(p => p.ImageUrl)
+				.HasMaxLength(500);
 		});
 	}
 }

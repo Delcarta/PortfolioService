@@ -14,6 +14,7 @@ public class GetProjectsHandler(IProjectRepository repository)
 			p.Description,
 			p.RepoUrl,
 			p.LiveUrl,
+			p.ImageUrl,
 			p.Tags,
 			p.CreatedAt)).ToList();
 	}
@@ -29,6 +30,7 @@ public class GetProjectsHandler(IProjectRepository repository)
 			project.Description,
 			project.RepoUrl,
 			project.LiveUrl,
+			project.ImageUrl,
 			project.Tags,
 			project.CreatedAt);
 	}

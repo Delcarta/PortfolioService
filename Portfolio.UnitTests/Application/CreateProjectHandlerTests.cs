@@ -22,7 +22,8 @@ public class CreateProjectHandlerTests
 	{
 		// Arrange
 		var key = Guid.CreateVersion7().ToString();
-		var command = new CreateProjectCommand("URL Shortener", "C# API", "https://github.com", null, ["C#"]);
+		var imageUrl = "https://cdn.example.com/project.png";
+		var command = new CreateProjectCommand("URL Shortener", "C# API", "https://github.com", null, imageUrl, ["C#"]);
 		_repository.GetByIdempotencyKeyAsync(key, Arg.Any<CancellationToken>())
 			.Returns((ProjectItem?)null);
 
@@ -32,7 +33,8 @@ public class CreateProjectHandlerTests
 		// Assert
 		Assert.False(alreadyExisted);
 		Assert.Equal("URL Shortener", response.Title);
-		await _repository.Received(1).AddAsync(Arg.Is<ProjectItem>(p => p.IdempotencyKey == key), Arg.Any<CancellationToken>());
+		Assert.Equal(imageUrl, response.ImageUrl);
+		await _repository.Received(1).AddAsync(Arg.Is<ProjectItem>(p => p.IdempotencyKey == key && p.ImageUrl == imageUrl), Arg.Any<CancellationToken>());
 	}
 
 	[Fact]
@@ -45,9 +47,10 @@ public class CreateProjectHandlerTests
 			Id = Guid.CreateVersion7(),
 			IdempotencyKey = key,
 			Title = "Existing Project",
-			Description = "Already saved"
+			Description = "Already saved",
+			ImageUrl = "https://cdn.example.com/existing.png"
 		};
-		var command = new CreateProjectCommand("Duplicate Title", "Ignored", null, null, null);
+		var command = new CreateProjectCommand("Duplicate Title", "Ignored", null, null, null, null);
 
 		_repository.GetByIdempotencyKeyAsync(key, Arg.Any<CancellationToken>())
 			.Returns(existingProject);
@@ -59,6 +62,7 @@ public class CreateProjectHandlerTests
 		Assert.True(alreadyExisted);
 		Assert.Equal(existingProject.Id, response.Id);
 		Assert.Equal("Existing Project", response.Title);
+		Assert.Equal(existingProject.ImageUrl, response.ImageUrl);
 		await _repository.DidNotReceive().AddAsync(Arg.Any<ProjectItem>(), Arg.Any<CancellationToken>());
 	}
 }

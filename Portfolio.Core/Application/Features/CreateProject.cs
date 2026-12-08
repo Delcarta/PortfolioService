@@ -9,6 +9,7 @@ public record CreateProjectCommand(
 	string Description,
 	string? RepoUrl,
 	string? LiveUrl,
+	string? ImageUrl,
 	List<string>? Tags);
 
 public record ProjectResponse(
@@ -17,6 +18,7 @@ public record ProjectResponse(
 	string Description,
 	string? RepoUrl,
 	string? LiveUrl,
+	string? ImageUrl,
 	IReadOnlyList<string> Tags,
 	DateTime CreatedAt);
 
@@ -44,6 +46,7 @@ public class CreateProjectHandler(IProjectRepository repository,ILogger<CreatePr
 			Description = command.Description.Trim(),
 			RepoUrl = command.RepoUrl?.Trim(),
 			LiveUrl = command.LiveUrl?.Trim(),
+			ImageUrl = command.ImageUrl?.Trim(),
 			Tags = command.Tags ?? []
 		};
 
@@ -61,6 +64,7 @@ public class CreateProjectHandler(IProjectRepository repository,ILogger<CreatePr
 			project.Description,
 			project.RepoUrl,
 			project.LiveUrl,
+			project.ImageUrl,
 			project.Tags,
 			project.CreatedAt);
 }

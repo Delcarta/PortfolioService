@@ -13,6 +13,7 @@ namespace Portfolio.Core.Domain.Entities
 		public string Description { get; set; } = string.Empty;
 		public string? RepoUrl { get; set; }
 		public string? LiveUrl { get; set; }
+		public string? ImageUrl { get; set; }
 		public List<string> Tags { get; set; } = [];
 		public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 	}

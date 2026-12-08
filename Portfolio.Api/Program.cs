@@ -13,7 +13,8 @@ builder.Services.AddCors(options =>
 {
 	options.AddPolicy("FrontendPolicy", policy =>
 	{
-		policy.WithOrigins("http://localhost:5173", "http://localhost:3000")
+		policy.WithOrigins("http://localhost:5173", "https://www.implicitarts.net",
+			"http://localhost:3000", "http://www.implicitarts.net")
 			  .AllowAnyHeader()
 			  .AllowAnyMethod();
 	});
@@ -33,6 +34,8 @@ var app = builder.Build();
 app.UseSerilogRequestLogging();
 
 app.UseHttpsRedirection();
+
+app.UseCors("FrontendPolicy");
 
 app.UseAuthentication();
 app.UseAuthorization();
