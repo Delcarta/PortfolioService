@@ -59,7 +59,7 @@ jobs:
           </body>
           </html>
           EOF
-          curl -T ./offline/app_offline.htm "ftp://${{ secrets.FTP_SERVER }}/app_offline.htm" --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" --ftp-create-dirs
+          curl -T ./offline/app_offline.htm "ftp://${{ secrets.PROJECTSFTPURL  }}/app_offline.htm" --user "${{ secrets.PROJECTSFTPUSER }}:${{ secrets.PROJECTSFTPPASSWORD }}" --ftp-create-dirs
           sleep 5
 
       # 2. Deploy the published .NET 10 files while the app pool is stopped
