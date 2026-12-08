@@ -7,7 +7,7 @@ on:
 
 env:
   DOTNET_VERSION: '10.0.x'
-  API_PROJECT_PATH: 'Portfolio.Api/Porfolio.Api.csproj'
+  API_PROJECT_PATH: 'Portfolio.Api/Portfolio.Api.csproj'
   APPSETTINGS_PATH: 'Portfolio.Api/appsettings.json'
   PUBLISH_DIR: './publish'
 
