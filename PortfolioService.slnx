@@ -2,6 +2,6 @@
   <Folder Name="/src/">
     <Project Path="Portfolio.Api/Portfolio.Api.csproj" />
     <Project Path="Portfolio.Core/Portfolio.Core.csproj" />
-    <Project Path="tests/Portfolio.UnitTests/Portfolio.UnitTests.csproj" />
+    <Project Path="Portfolio.UnitTests/Portfolio.UnitTests.csproj" />
   </Folder>
 </Solution>
