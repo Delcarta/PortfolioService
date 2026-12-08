@@ -1,0 +1,79 @@
+name: Build and Deploy .NET 10 App to FTP
+
+on:
+  push:
+    branches:
+      - master
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  API_PROJECT_PATH: 'Portfolio.Api/Porfolio.Api.csproj'
+  APPSETTINGS_PATH: 'Portfolio.Api/appsettings.json'
+  PUBLISH_DIR: './publish'
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # Restores Portfolio.Api and any referenced projects (Portfolio.Core)
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.API_PROJECT_PATH }}
+
+      # Builds Portfolio.Core first (via ProjectReference), then Portfolio.Api
+      - name: Build
+        run: dotnet build ${{ env.API_PROJECT_PATH }} --configuration Release --no-restore
+
+      # Optional: Inject secrets into Portfolio.Api/appsettings.json before publishing
+      - name: App Settings Substitution
+        uses: microsoft/variable-substitution@v1
+        with:
+          files: ${{ env.APPSETTINGS_PATH }}
+        env:
+          ConnectionStrings.DefaultConnection: ${{ secrets.DB_CONNECTION }}
+          # Add nested JSON keys using dot notation (e.g., Section.Key)
+
+      # Publishes Portfolio.Api along with the compiled Portfolio.Core.dll
+      - name: Publish
+        run: dotnet publish ${{ env.API_PROJECT_PATH }} --configuration Release --no-build --output ${{ env.PUBLISH_DIR }}
+
+      # 1. Upload app_offline.htm to trigger IIS to stop the app pool and release DLL locks
+      - name: Take IIS App Offline
+        run: |
+          mkdir -p ./offline
+          cat << 'EOF' > ./offline/app_offline.htm
+          <!DOCTYPE html>
+          <html>
+          <head><title>Site Maintenance</title></head>
+          <body style="font-family: sans-serif; text-align: center; padding-top: 50px;">
+            <h2>Site Under Maintenance</h2>
+            <p>We are currently deploying an update. Please check back in a moment.</p>
+          </body>
+          </html>
+          EOF
+          curl -T ./offline/app_offline.htm "ftp://${{ secrets.FTP_SERVER }}/app_offline.htm" --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" --ftp-create-dirs
+          sleep 5
+
+      # 2. Deploy the published .NET 10 files while the app pool is stopped
+      - name: Deploy to FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.PROJECTSFTPURL }}
+          username: ${{ secrets.PROJECTSFTPUSER }}
+          password: ${{ secrets.PROJECTSFTPPASSWORD }}
+          local-dir: ${{ env.PUBLISH_DIR }}/
+          server-dir: / # Must match the directory where app_offline.htm was uploaded
+
+      # 3. Remove app_offline.htm even if deployment fails so the site does not stay stuck offline
+      - name: Bring IIS App Online
+        if: always()
+        run: |
+          curl -Q "DELE app_offline.htm" "ftp://${{ secrets.PROJECTSFTPURL }}/" --user "${{ secrets.PROJECTSFTPUSER }}:${{ secrets.PROJECTSFTPPASSWORD }}"
