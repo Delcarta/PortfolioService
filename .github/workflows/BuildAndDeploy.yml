@@ -40,7 +40,8 @@ jobs:
         env:
           ConnectionStrings.DefaultConnection: ${{ secrets.DB_CONNECTION }}
           # Add nested JSON keys using dot notation (e.g., Section.Key)
-
+          Imagekit.PublicKey: ${{secrets.IMAGEKIT_PUBLICKEY}}
+          Imagekit.PrivateKey: ${{secrets.IMAGEKIT_PRIVATEKEY}}
       # Publishes Portfolio.Api along with the compiled Portfolio.Core.dll
       - name: Publish
         run: dotnet publish ${{ env.API_PROJECT_PATH }} --configuration Release --no-build --output ${{ env.PUBLISH_DIR }}
