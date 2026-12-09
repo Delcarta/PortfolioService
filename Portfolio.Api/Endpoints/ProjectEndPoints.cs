@@ -2,6 +2,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Portfolio.Api.Common;
 using Portfolio.Core.Application.Features.Projects;
+using Portfolio.Core.Application.Handlers;
+using static Portfolio.Core.Application.DTO.Response;
 
 namespace Portfolio.Api.Endpoints;
 
@@ -21,6 +23,30 @@ public static class ProjectEndpoints
 		protectedGroup.MapPost("/", CreateProject).AddEndpointFilter<ValidationFilter<CreateProjectCommand>>();
 
 		protectedGroup.MapDelete("/{id:guid}", DeleteProject);
+
+		protectedGroup.MapPut("/{id:guid}", UpdateProjectById)
+			.AddEndpointFilter<ValidationFilter<UpdateProjectRequest>>();
+	}
+
+	private static async Task<Results<Ok<ProjectResponse>, NotFound>> UpdateProjectById(Guid id, UpdateProjectRequest request, UpdateProjectHandler handler, CancellationToken ct)
+	{
+		var updated = await handler.HandleAsync(id, request, ct);
+		if (updated is null)
+		{
+			return TypedResults.NotFound();
+		}
+
+		var response = new ProjectResponse(
+			updated.Id,
+			updated.Title,
+			updated.Description,
+			updated.RepoUrl,
+			updated.LiveUrl,
+			updated.ImageUrl,
+			updated.Tags,
+			updated.CreatedAt);
+
+		return TypedResults.Ok(response);
 	}
 
 	private static async Task<Ok<IReadOnlyList<ProjectResponse>>> GetAllProjects(string? tag,GetProjectsHandler handler,CancellationToken ct)

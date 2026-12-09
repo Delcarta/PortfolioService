@@ -1,4 +1,5 @@
 ﻿using FluentValidation;
+using Portfolio.Core.Helpers;
 
 namespace Portfolio.Core.Application.Features.Projects;
 
@@ -16,17 +17,17 @@ public class CreateProjectValidator : AbstractValidator<CreateProjectCommand>
 
 		RuleFor(x => x.RepoUrl)
 			.MaximumLength(500)
-			.Must(BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.RepoUrl))
+			.Must(HelperFunctions.BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.RepoUrl))
 			.WithMessage("RepoUrl must be a valid HTTP or HTTPS URL.");
 
 		RuleFor(x => x.LiveUrl)
 			.MaximumLength(500)
-			.Must(BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.LiveUrl))
+			.Must(HelperFunctions.BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.LiveUrl))
 			.WithMessage("LiveUrl must be a valid HTTP or HTTPS URL.");
 
 		RuleFor(x => x.ImageUrl)
 			.MaximumLength(500)
-			.Must(BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.ImageUrl))
+			.Must(HelperFunctions.BeAValidUrl).When(x => !string.IsNullOrWhiteSpace(x.ImageUrl))
 			.WithMessage("ImageUrl must be a valid HTTP or HTTPS URL.");
 
 		RuleForEach(x => x.Tags)
@@ -35,9 +36,5 @@ public class CreateProjectValidator : AbstractValidator<CreateProjectCommand>
 			.When(x => x.Tags is not null);
 	}
 
-	private static bool BeAValidUrl(string? url)
-	{
-		return Uri.TryCreate(url, UriKind.Absolute, out var uriResult)
-			   && (uriResult.Scheme == Uri.UriSchemeHttp || uriResult.Scheme == Uri.UriSchemeHttps);
-	}
+	
 }

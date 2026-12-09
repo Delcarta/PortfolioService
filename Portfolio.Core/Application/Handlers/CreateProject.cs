@@ -1,6 +1,8 @@
 ﻿using Microsoft.Extensions.Logging;
 using Portfolio.Core.Application.Interfaces;
 using Portfolio.Core.Domain.Entities;
+using Portfolio.Core.Application.DTO;
+using static Portfolio.Core.Application.DTO.Response;
 
 namespace Portfolio.Core.Application.Features.Projects;
 
@@ -12,15 +14,7 @@ public record CreateProjectCommand(
 	string? ImageUrl,
 	List<string>? Tags);
 
-public record ProjectResponse(
-	Guid Id,
-	string Title,
-	string Description,
-	string? RepoUrl,
-	string? LiveUrl,
-	string? ImageUrl,
-	IReadOnlyList<string> Tags,
-	DateTime CreatedAt);
+
 
 public class CreateProjectHandler(IProjectRepository repository,ILogger<CreateProjectHandler> logger)
 {
