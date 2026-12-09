@@ -42,5 +42,5 @@ app.UseAuthorization();
 
 app.MapAuthEndpoints();
 app.MapProjectEndpoints();
-
+app.MapImageKitEndpoints();
 app.Run();
