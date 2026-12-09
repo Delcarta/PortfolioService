@@ -5,9 +5,9 @@ using System.Text.Encodings.Web;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using NSubstitute;
@@ -193,7 +193,7 @@ public class ProjectEndpointsTests
 	{
 		var repository = Substitute.For<IProjectRepository>();
 		using var server = CreateServer(repository);
-		using var client = server.CreateClient();
+		using var client = server.GetTestClient();
 
 		var response = await client.DeleteAsync($"/api/projects/{ProjectId}");
 
@@ -208,38 +208,33 @@ public class ProjectEndpointsTests
 		Tags = ["C#"]
 	};
 
-	private static HttpClient CreateClient(TestServer server)
+	private static HttpClient CreateClient(WebApplication server)
 	{
-		var client = server.CreateClient();
+		var client = server.GetTestClient();
 		client.DefaultRequestHeaders.Add("X-Test-Auth", "true");
 		return client;
 	}
 
-	private static TestServer CreateServer(IProjectRepository repository) => new(
-		new WebHostBuilder()
-			.ConfigureServices(services =>
-			{
-				services.AddRouting();
-				services.AddLogging();
-				services.AddAuthentication("Test")
-					.AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>("Test", _ => { });
-				services.AddAuthorization();
-				services.AddApplication();
-				services.AddScoped<UpdateProjectHandler>();
-				services.AddSingleton(repository);
-			})
-			.Configure(app =>
-			{
-				app.UseRouting();
-				app.UseAuthentication();
-				app.UseAuthorization();
-				app.UseEndpoints(endpoints => endpoints.MapProjectEndpoints());
-			}));
+	private static WebApplication CreateServer(IProjectRepository repository)
+	{
+		var builder = WebApplication.CreateBuilder();
+		builder.WebHost.UseTestServer();
+		builder.Services.AddAuthentication("Test")
+			.AddScheme<AuthenticationSchemeOptions, TestAuthenticationHandler>("Test", _ => { });
+		builder.Services.AddAuthorization();
+		builder.Services.AddApplication();
+		builder.Services.AddScoped<UpdateProjectHandler>();
+		builder.Services.AddSingleton(repository);
 
-	private sealed class TestAuthenticationHandler(
-		IOptionsMonitor<AuthenticationSchemeOptions> options,
-		ILoggerFactory logger,
-		UrlEncoder encoder)
+		var app = builder.Build();
+		app.UseAuthentication();
+		app.UseAuthorization();
+		app.MapProjectEndpoints();
+		app.Start();
+		return app;
+	}
+
+	private sealed class TestAuthenticationHandler(IOptionsMonitor<AuthenticationSchemeOptions> options,ILoggerFactory logger,UrlEncoder encoder)
 		: AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
 	{
 		protected override Task<AuthenticateResult> HandleAuthenticateAsync()
